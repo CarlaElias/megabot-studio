@@ -549,6 +549,27 @@ for(const n of ['#whPackQty','#whCartonQty','#whPrice','#whPackPrice','#whCarton
 on('#wholesaleForm','submit',async e=>{e.preventDefault();let id=$('#wholesaleId').value,uploads=[...$('#whPhotos').files];try{let row=await api(id?`/wholesale/${id}`:'/wholesale',{method:id?'PUT':'POST',body:JSON.stringify(whPayload())});if(uploads.length){let data=new FormData();for(let f of uploads)data.append('photos',f);try{await api(`/products/${row.product_id}/photos`,{method:'POST',body:data})}catch(err){toast('Producto guardado, pero la foto falló: '+err.message,true)}}st.wholesale=await api('/wholesale');await refresh();clearWholesale();toast('Producto por mayor guardado con código '+row.sku)}catch(err){toast(err.message,true)}});
 on('#wholesaleList','click',async e=>{let ed=e.target.closest('[data-wh-edit]'),photo=e.target.closest('[data-wh-photo]');if(ed)editWholesale(Number(ed.dataset.whEdit));if(photo){navigate('products');openEditor(Number(photo.dataset.whPhoto))}});
 on('#inventoryFullList','click',e=>{const b=e.target.closest('[data-inventory-edit]');if(!b)return;let id=Number(b.dataset.inventoryEdit),w=st.wholesale.find(w=>w.product_id===id);if(w){navigate('wholesale');editWholesale(w.id)}else if(st.products.find(p=>p.id===id)?.home_location==='lapaz'){editLpProduct(id)}else{navigate('products');openEditor(id)}});
+on('#batchPhotoForm','submit',async event=>{
+ event.preventDefault();
+ const input=$('#batchPhotoZip'),file=input?.files?.[0],button=$('#batchPhotoButton'),status=$('#batchPhotoResult');
+ if(!file||!file.name.toLowerCase().endsWith('.zip'))return toast('Selecciona un archivo ZIP de fotografías',true);
+ const fd=new FormData();fd.append('archive',file);
+ if(button)button.disabled=true;
+ if(status)status.textContent='Importando fotos al almacenamiento privado...';
+ try{
+  const result=await api('/products/photos/batch',{method:'POST',body:fd});
+  const count=result.imported_count||0,skipped=result.skipped_count||0;
+  if(status)status.textContent=count+' fotografía(s) guardada(s) · '+skipped+' omitida(s) porque ya tenían foto. Precios y stock sin cambios.';
+  if(input)input.value='';
+  await refresh();
+  toast('Se guardaron '+count+' fotografías. '+skipped+' omitidas.');
+ }catch(error){
+  if(status)status.textContent='No se importaron fotos: '+error.message;
+  toast(error.message,true);
+ }finally{
+  if(button)button.disabled=false;
+ }
+});
 on('#newProduct','click',()=>openEditor());on('#closeEditor','click',()=>$('#productEditor').classList.add('hidden'));
 on('#searchProducts','input',renderProducts);
 
