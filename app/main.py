@@ -757,6 +757,90 @@ async def archive_product(product_id:int,user=Depends(check_csrf),db:Session=Dep
     p.active=False;audit(db,user,'product.archive',str(product_id));db.commit();await broadcast()
     return {'ok':True}
 
+@app.post('/api/products/photos/batch',status_code=201)
+async def import_product_photos_zip(archive:UploadFile=File(...),user=Depends(check_csrf),db:Session=Depends(get_db)):
+    """Importa fotografías mediante un ZIP con nombres <ID>.jpg. Nunca publica ni altera stock/precios."""
+    if not (archive.filename or '').lower().endswith('.zip'):
+        raise HTTPException(422,'Selecciona un archivo ZIP con fotografías nombradas por ID (ej.: 143.jpg)')
+    payload=await archive.read(20*1024*1024+1)
+    if len(payload)>20*1024*1024:
+        raise HTTPException(413,'El ZIP debe pesar como máximo 20 MB')
+    prepared=[]
+    seen=set()
+    try:
+        with zipfile.ZipFile(BytesIO(payload)) as zf:
+            items=[info for info in zf.infolist() if not info.is_dir() and info.filename not in ('LEEME.txt','README.txt','__MACOSX/')]
+            if not items or len(items)>50:
+                raise HTTPException(422,'El ZIP debe contener entre 1 y 50 fotografías')
+            if sum(info.file_size for info in items)>64*1024*1024:
+                raise HTTPException(413,'Las fotografías descomprimidas superan 64 MB')
+            for info in items:
+                filename=info.filename
+                base,period,extension=filename.rpartition('.')
+                if ('/' in filename or '\\' in filename or not period
+                    or not base.isdecimal() or extension.lower() not in ('jpg','jpeg','png','webp')):
+                    raise HTTPException(422,f'Nombre incorrecto: {filename}. Usa 143.jpg, 180.png, etc.')
+                product_id=int(base)
+                if product_id<=0 or product_id in seen:
+                    raise HTTPException(422,f'Código repetido o inválido en ZIP: {base}')
+                seen.add(product_id)
+                if not 0<info.file_size<=8*1024*1024:
+                    raise HTTPException(413,f'Archivo demasiado grande o vacío: {filename}')
+                with zf.open(info) as fp:
+                    raw=fp.read(8*1024*1024+1)
+                if len(raw)>8*1024*1024:
+                    raise HTTPException(413,f'Imagen mayor a 8 MB: {filename}')
+                try:
+                    with Image.open(BytesIO(raw)) as im:
+                        if im.format not in ('JPEG','PNG','WEBP'):
+                            raise ValueError('Formato de imagen no aceptado')
+                        im.verify()
+                    with Image.open(BytesIO(raw)) as im:
+                        if im.width*im.height>24_000_000:
+                            raise ValueError('Resolución demasiado grande')
+                        im=ImageOps.exif_transpose(im).convert('RGB')
+                        im.thumbnail((1800,1800))
+                        output=BytesIO()
+                        im.save(output,format='JPEG',quality=89)
+                        prepared.append((product_id,output.getvalue()))
+                except (UnidentifiedImageError,ValueError,OSError):
+                    raise HTTPException(422,f'Fotografía inválida: {filename}')
+    except (zipfile.BadZipFile,zipfile.LargeZipFile):
+        raise HTTPException(422,'El archivo ZIP está dañado o no es válido')
+
+    to_save=[]
+    skipped=[]
+    for product_id,raw in prepared:
+        product=db.scalar(select(Product).options(selectinload(Product.photos)).where(Product.id==product_id))
+        if product is None:
+            raise HTTPException(422,f'El producto ID {product_id} no existe en MegaBot')
+        if product.photos:
+            skipped.append({'id':product_id,'reason':'Ya tiene una fotografía; no se reemplazó'})
+            continue
+        to_save.append((product,raw))
+    uploaded=[]
+    try:
+        for product,raw in to_save:
+            filename=uuid.uuid4().hex+'.jpg'
+            await asyncio.to_thread(storage.save,filename,raw,'originales')
+            uploaded.append(filename)
+            product.photos.append(Photo(filename=filename))
+        audit(db,user,'photo.import_zip',f'Importadas {len(uploaded)} fotografías, omitidas {len(skipped)}')
+        db.commit()
+        await broadcast()
+        return {'ok':True,'imported_count':len(uploaded),
+                'imported_product_ids':[product.id for product,_ in to_save],
+                'skipped_count':len(skipped),'skipped':skipped}
+    except Exception:
+        db.rollback()
+        for filename in uploaded:
+            try:
+                await asyncio.to_thread(storage.delete,filename,'originales')
+            except Exception:
+                pass
+        raise
+
+
 @app.post('/api/products/{product_id}/photos',status_code=201)
 async def add_photos(product_id:int,photos:list[UploadFile]=File(...),user=Depends(check_csrf),db:Session=Depends(get_db)):
     p=db.scalar(select(Product).options(selectinload(Product.photos)).where(Product.id==product_id))
