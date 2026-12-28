@@ -290,3 +290,13 @@ input,textarea,select{background:color-mix(in srgb,var(--bg) 75%,var(--surface))
 .supplier-watch-row small,.supplier-watch-event small{display:block}
 .supplier-watch-event button{flex:0 0 auto}
 @media(max-width:700px){.supplier-watch-event{flex-wrap:wrap}.supplier-watch-event button{margin-left:auto}}
+
+/* Importación privada de fotografías por lote, sin publicación automática */
+.batch-photo-panel{padding:16px 18px;margin:0 0 18px;border:1px solid rgba(155,172,194,.24);border-radius:14px;background:rgba(125,142,167,.065)}
+.batch-photo-panel strong{font-weight:750}
+.batch-photo-panel p{margin:7px 0 12px;line-height:1.5}
+.batch-photo-form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.batch-photo-form .dropzone{flex:1 1 260px;margin:0;min-height:48px}
+.batch-photo-form .btn{flex:0 0 auto}
+.batch-photo-panel #batchPhotoResult{display:block;margin-top:10px}
+@media(max-width:650px){.batch-photo-form{flex-direction:column;align-items:stretch}.batch-photo-form .dropzone,.batch-photo-form .btn{width:100%;flex:auto}}
