@@ -103,3 +103,11 @@
 @media(max-width:540px){.virtual-rooms{grid-template-columns:1fr;padding:10px;gap:11px}.virtual-room{min-height:265px}.virtual-room-art{min-height:135px}.virtual-window{right:26px}.virtual-report-metrics{gap:8px}.virtual-report-panel,.virtual-activity-panel{padding:15px}.virtual-scenes-top{padding:13px}.virtual-scenery-clock{font-size:10px}.virtual-corridor-sign{white-space:normal}.virtual-head h2{font-size:29px}.virtual-room-status strong{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.virtual-room,.virtual-avatar-wrap,.virtual-avatar,.virtual-antenna:before,.virtual-robot-eyes:before,.virtual-robot-eyes:after,.virtual-open-sign,.virtual-robot-arm,.virtual-robot-leg,.virtual-status-dot{animation:none!important;transition:none!important}}
 @media print{.top,.hero,.alert,.office-switch,.virtual-head-actions,.virtual-office-scene,.virtual-activity-panel,.virtual-report-buttons,.virtual-footnote{display:none!important}.workspace{max-width:none}.virtual-lower{display:block}.virtual-report-panel{border:none;background:white;color:black}.virtual-report-panel *{color:black!important}.virtual-report-metric{background:white;border-color:#999}}
+
+.virtual-report-actions{border-top:1px solid #3a526a;padding:12px 0 0;margin:8px 0}
+.virtual-report-actions>strong{color:#cfe4e8;font-size:12px}
+.virtual-report-action-list{display:flex;flex-direction:column;margin-top:8px}
+.virtual-report-action-item{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #2e4054;font-size:11px;color:#e4f5fa}
+.virtual-report-action-item:last-child{border-bottom:0}
+.virtual-report-action-item small{color:#adc4d4;white-space:nowrap}
+@media(max-width:520px){.virtual-report-action-item{align-items:flex-start;flex-direction:column;gap:3px}}
