@@ -52,7 +52,15 @@ async def headers(request,call_next):
     response.headers['X-Content-Type-Options']='nosniff'
     response.headers['Referrer-Policy']='no-referrer'
     response.headers['X-Frame-Options']='DENY'
-    response.headers['Cache-Control']='no-store'
+    # No almacenar respuestas privadas con datos de ventas, clientes o inventario.
+    # Las fotografías protegidas se pueden reutilizar solo en caché privada del navegador.
+    if request.method == 'GET' and response.status_code == 200 and request.url.path.startswith('/api/photos/'):
+        response.headers['Cache-Control'] = 'private, max-age=900'
+        response.headers['Vary'] = 'Cookie'
+    elif request.method == 'GET' and response.status_code == 200 and request.url.path.startswith('/static/'):
+        response.headers['Cache-Control'] = 'public, max-age=300'
+    else:
+        response.headers['Cache-Control'] = 'no-store'
     response.headers['Content-Security-Policy']="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
     return response
 
