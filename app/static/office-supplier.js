@@ -71,6 +71,7 @@
     renderOwnAlerts();
   }
   function renderWatchAlerts(){
+    if(!snapshot)return;
     const filter=el('watch-filter').value;
     const list=snapshot.alerts.filter(a=>filter==='all'||(filter==='pending'?!a.reviewed_at:a.kind===filter)).slice(0,60);
     el('watch-alert-list').innerHTML=list.length?list.map(a=>{
@@ -83,6 +84,7 @@
     }).join(''):'<p class="bot-empty">'+(snapshot.items.length?'No hay alertas de este tipo.':'Primero importa una lista verificada del proveedor. La primera lista será la base de comparación.')+'</p>';
   }
   function renderProducts(){
+    if(!snapshot)return;
     const term=el('watch-search').value.toLocaleLowerCase('es').trim();
     const found=snapshot.items.filter(p=>(p.title+' '+p.external_id).toLocaleLowerCase('es').includes(term));
     el('watch-product-list').innerHTML=found.length?found.slice(0,80).map(p=>
@@ -159,7 +161,7 @@
       el('watch-import-result').textContent=state+' '+rows.length+' productos revisados.';
       el('watch-complete').checked=false;
       await load();
-      if(total)announce(total+' novedades registradas en el bot de importadora.');
+      if(total)el('watch-import-result').textContent += ' Revisa las alertas creadas arriba.';
     }catch(e){el('watch-import-result').textContent='No se guardó el listado: '+e.message}
     finally{btn.disabled=false}
   }
@@ -197,7 +199,9 @@
     });
     window.addEventListener('office:view',e=>{if(e.detail==='importadora'&&!loaded)load()});
     if(location.hash==='#importadora')load();
-    setInterval(()=>{if(location.hash==='#importadora'&&!document.hidden&&loaded)load()},120000);
+    // Consulta mientras el bot permanezca abierto, incluso si el usuario cambia de pestaña.
+    // El navegador puede limitar la frecuencia si la pestaña está en segundo plano.
+    setInterval(()=>{if(location.hash==='#importadora'&&loaded)load()},120000);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
