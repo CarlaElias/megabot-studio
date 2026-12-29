@@ -19,6 +19,7 @@ from .worker import worker_loop,FILES
 from .excel_export import products_excel
 from .wholesale_poster import create_wholesale_poster
 from . import storage
+from .office import router as office_router
 
 socket_clients=set()
 async def broadcast():
@@ -43,6 +44,7 @@ async def lifespan(app):
 
 app=FastAPI(title='MegaBot - Panel privado',lifespan=lifespan,docs_url=None,redoc_url=None)
 app.mount('/static',StaticFiles(directory=ROOT/'app'/'static'),name='static')
+app.include_router(office_router)
 
 @app.middleware('http')
 async def headers(request,call_next):
@@ -91,6 +93,11 @@ def audit(db,user,action,detail=''):
 
 @app.get('/')
 def home(): return FileResponse(ROOT/'app'/'static'/'index.html')
+
+@app.get('/oficina')
+def office_page(user=Depends(authenticated)):
+    """Panel AI Office disponible únicamente para administradores autenticados."""
+    return FileResponse(ROOT/'app'/'static'/'office.html')
 
 # El escaparate comparte productos con MegaBot pero mantiene precios y publicación
 # independientes. La API pública NO entrega costos, inventario interno ni proveedor.
