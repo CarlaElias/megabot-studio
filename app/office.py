@@ -307,3 +307,137 @@ def office_metrics(user=Depends(authenticated), db: Session = Depends(get_db)):
         "images_available": len(photos),
         "mode": "datos_reales_sin_ia_de_pago",
     }
+
+
+@router.get("/live-report")
+def office_live_report(user=Depends(authenticated), db: Session = Depends(get_db)):
+    """Un resumen compacto de actividad *registrada*. No ejecuta bots en segundo
+    plano ni simula tareas de WhatsApp/Marketplace. Sin escrituras ni costos API.
+    """
+    from datetime import datetime, timezone, timedelta
+    from zoneinfo import ZoneInfo
+    from sqlalchemy import func, exists
+    from .models import (Photo, Sale, Delivery, SupplierAlert, SupplierWatchAlert,
+                         SupplierWatchItem, GenerationJob, Audit)
+
+    local_now = datetime.now(ZoneInfo("America/La_Paz")).replace(tzinfo=None)
+    today = local_now.date()
+    tomorrow = datetime.combine(today + timedelta(days=1), datetime.min.time())
+    today_start = datetime.combine(today, datetime.min.time())
+    active_filter = Product.active.is_(True)
+
+    all_products = db.scalar(select(func.count()).select_from(Product)
+                             .where(active_filter)) or 0
+    published = db.scalar(
+        select(func.count()).select_from(Product)
+        .join(CatalogEntry, CatalogEntry.product_id == Product.id)
+        .where(active_filter, CatalogEntry.published.is_(True))
+    ) or 0
+    missing_photos = db.scalar(
+        select(func.count()).select_from(Product)
+        .where(active_filter, ~exists(select(Photo.id)
+              .where(Photo.product_id == Product.id)))
+    ) or 0
+    running_jobs = db.scalar(
+        select(func.count()).select_from(GenerationJob)
+        .where(GenerationJob.status.in_(("queued", "running")))
+    ) or 0
+
+    confirmed_sales = db.scalar(select(func.count()).select_from(Sale)
+                                .where(Sale.status == "Confirmada")) or 0
+    last_sale = db.scalar(select(func.max(Sale.created_at))
+                          .where(Sale.status == "Confirmada"))
+
+    active_delivery = Delivery.status.notin_(("Cancelado", "Entregado"))
+    open_deliveries = db.scalar(select(func.count()).select_from(Delivery)
+                                .where(active_delivery)) or 0
+    delivery_today = db.scalar(select(func.count()).select_from(Delivery)
+                               .where(active_delivery,
+                                      Delivery.scheduled_at >= today_start,
+                                      Delivery.scheduled_at < tomorrow)) or 0
+    overdue = db.scalar(select(func.count()).select_from(Delivery)
+                        .where(active_delivery,
+                               Delivery.scheduled_at < local_now)) or 0
+    next_delivery = db.scalar(select(func.min(Delivery.scheduled_at))
+                              .where(active_delivery,
+                                     Delivery.scheduled_at >= local_now))
+
+    import_alerts = db.scalar(select(func.count()).select_from(SupplierAlert)
+                              .where(SupplierAlert.reviewed_at.is_(None))) or 0
+    external_alerts = db.scalar(
+        select(func.count()).select_from(SupplierWatchAlert)
+        .where(SupplierWatchAlert.reviewed_at.is_(None))
+    ) or 0
+    external_items = db.scalar(select(func.count()).select_from(SupplierWatchItem)
+                               .where(SupplierWatchItem.listed.is_(True))) or 0
+    last_watch = db.scalar(select(func.max(SupplierWatchItem.last_seen_at)))
+
+    actions = db.scalars(select(Audit).order_by(Audit.id.desc()).limit(10)).all()
+    def clean_dt(value):
+        return value.isoformat() if value is not None else None
+    logs = [{
+        "id": record.id,
+        "action": record.action,
+        "created_at": clean_dt(record.created_at),
+    } for record in actions]
+
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "mode": "lectura_de_actividad_registrada",
+        "bots": {
+            "publicaciones": {
+                "headline": f"{max(0,all_products-published)} artículos fuera del catálogo",
+                "numbers": [
+                    {"label": "Productos activos", "value": all_products},
+                    {"label": "Sin publicar en web", "value": max(0,all_products-published)},
+                    {"label": "Sin fotografía", "value": missing_photos},
+                    {"label": "Lotes de imágenes en proceso", "value": running_jobs},
+                ],
+                "attention": missing_photos,
+                "description": ("Hay lotes de imágenes registrados en proceso."
+                                if running_jobs else
+                                "Prepara borradores bajo revisión; Facebook no está conectado."),
+                "has_background_task": bool(running_jobs),
+                "last_event": None,
+            },
+            "estadisticas": {
+                "headline": f"{confirmed_sales} ventas confirmadas",
+                "numbers": [
+                    {"label": "Ventas confirmadas", "value": confirmed_sales},
+                    {"label": "Última venta registrada", "value": clean_dt(last_sale)},
+                ],
+                "attention": 0,
+                "description": "Consulta datos históricos al abrir los informes; no realiza ventas automáticamente.",
+                "has_background_task": False,
+                "last_event": clean_dt(last_sale),
+            },
+            "entregas": {
+                "headline": f"{delivery_today} entregas para hoy",
+                "numbers": [
+                    {"label": "Entregas para hoy", "value": delivery_today},
+                    {"label": "Entregas pendientes", "value": open_deliveries},
+                    {"label": "Entregas atrasadas", "value": overdue},
+                    {"label": "Próxima entrega", "value": clean_dt(next_delivery)},
+                ],
+                "attention": overdue,
+                "description": "Avisos basados en las entregas guardadas; no envía mensajes automáticos.",
+                "has_background_task": False,
+                "last_event": clean_dt(next_delivery),
+            },
+            "importadora": {
+                "headline": f"{import_alerts + external_alerts} cambios por revisar",
+                "numbers": [
+                    {"label": "Alertas de productos internos", "value": import_alerts},
+                    {"label": "Alertas de catálogo externo", "value": external_alerts},
+                    {"label": "Productos de proveedor importados", "value": external_items},
+                    {"label": "Última lista externa", "value": clean_dt(last_watch)},
+                ],
+                "attention": import_alerts + external_alerts,
+                "description": ("El catálogo WhatsApp no está conectado: los nuevos cambios "
+                                "externos requieren una lista importada."),
+                "has_background_task": False,
+                "last_event": clean_dt(last_watch),
+            },
+        },
+        "audit": logs,
+    }
