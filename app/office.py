@@ -58,6 +58,7 @@ def listing(product, entry):
         "supplier_stock": product.supplier_stock,
         "own_stock": product.stock,
         "ready": not blockers,
+        "draftable": all(reason == "Falta fotografía" for reason in blockers),
         "blockers": blockers,
     }
 
@@ -83,6 +84,7 @@ def office_items(user=Depends(authenticated), db: Session = Depends(get_db)):
         "summary": {
             "total": len(items),
             "ready": sum(row["ready"] for row in items),
+            "draftable": sum(row["draftable"] for row in items),
             "needs_review": sum(not row["ready"] for row in items),
             "published": sum(row["published"] for row in items),
             "missing_photos": sum(not row["photo_count"] for row in items),
@@ -97,7 +99,7 @@ def office_items(user=Depends(authenticated), db: Session = Depends(get_db)):
 
 
 def compose_ad(row):
-    if not row["ready"]:
+    if not row["draftable"]:
         raise HTTPException(422, {
             "message": "No se puede preparar un anuncio sin revisar la ficha.",
             "blockers": row["blockers"],
@@ -121,7 +123,7 @@ def compose_ad(row):
         "price": row["price"],
         "photo_url": row["photo_url"],
         "publish_mode": "revision_y_publicacion_manual",
-        "note": "Borrador; no se publicó en Facebook. Confirma precio y disponibilidad antes de copiar.",
+        "note": "Borrador sin publicar. Confirma precio y disponibilidad; si falta fotografía, no publiques hasta subirla.",
     }
 
 
@@ -193,11 +195,12 @@ def office_export(user=Depends(authenticated), db: Session = Depends(get_db)):
     count = 0
     for product, entry in rows:
         row = listing(product, entry)
-        if not row["ready"]:
+        if not row["draftable"]:
             continue
         ad = compose_ad(row)
         writer.writerow([row["sku"], row["name"], row["category"], f'{row["price"]:.2f}',
-                         ad["title"], ad["description"], "BORRADOR - NO PUBLICADO"])
+                         ad["title"], ad["description"],
+                         "BORRADOR - FALTA FOTO" if not row["ready"] else "BORRADOR LISTO - NO PUBLICADO"])
         count += 1
     buf.seek(0)
     raw = "\ufeff" + buf.getvalue()
