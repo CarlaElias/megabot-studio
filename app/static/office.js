@@ -104,7 +104,10 @@ $('#preview-reply').addEventListener('click',async()=>{
   }catch(err){notice(err.message)}
   finally{btn.disabled=false;btn.textContent='Preparar respuesta'}
 });
+let loadingItems=false;
 async function start(){
+  if(loadingItems)return;
+  loadingItems=true;
   try{
     const data=await getJson('/items');
     items=data.items;
@@ -117,6 +120,10 @@ async function start(){
     }
   }catch(e){
     $('#list-status').textContent='Error cargando el catálogo: '+e.message;
-  }
+  }finally{loadingItems=false}
 }
-start();
+// Evita descargar todo el inventario cuando solo se consulta estadísticas o entregas.
+if(!location.hash || location.hash==='#publicaciones')start();
+window.addEventListener('office:view',event=>{
+  if(event.detail==='publicaciones' && !items.length)start();
+});
