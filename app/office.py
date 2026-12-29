@@ -207,3 +207,103 @@ def office_export(user=Depends(authenticated), db: Session = Depends(get_db)):
     return StreamingResponse(iter([raw.encode("utf-8")]), media_type="text/csv; charset=utf-8",
                              headers={"Content-Disposition": 'attachment; filename="MegaBot_AI_Office_borradores.csv"',
                                       "X-Office-Draft-Count": str(count)})
+
+
+@router.get("/metrics")
+def office_metrics(user=Depends(authenticated), db: Session = Depends(get_db)):
+    """Estadísticas compactas y fotografías para AI Office.
+    No cambia ventas, inventario, precios ni publicación. Sin servicios de IA.
+    """
+    from collections import defaultdict
+    from datetime import datetime, timezone, timedelta
+    from zoneinfo import ZoneInfo
+    from .models import Sale, Photo
+
+    tz = ZoneInfo("America/La_Paz")
+    today = datetime.now(timezone.utc).astimezone(tz).date()
+    sales = db.scalars(
+        select(Sale).options(selectinload(Sale.lines))
+        .where(Sale.status == 'Confirmada')
+    ).all()
+
+    photos = {}
+    for product_id, photo_id in db.execute(
+        select(Photo.product_id, Photo.id).order_by(Photo.id.asc())
+    ):
+        photos.setdefault(product_id, f"/api/photos/{photo_id}")
+
+    def empty():
+        return {"sales_count": 0, "sales_total": 0.0, "profit_total": 0.0,
+                "pending_balance": 0.0, "top_products": []}
+
+    periods = {key: empty() for key in ("1", "7", "30", "all")}
+    top_units = {key: defaultdict(lambda: {"name": "", "units": 0, "total": 0.0})
+                 for key in periods}
+    seven_days = {str(today - timedelta(days=days)): 0.0 for days in range(6, -1, -1)}
+
+    for sale in sales:
+        created = sale.created_at
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        local_day = created.astimezone(tz).date()
+        ago = (today - local_day).days
+        subtotal = sum((line.unit_price * line.quantity for line in sale.lines), Decimal("0"))
+        cost = sum((line.unit_cost * line.quantity for line in sale.lines), Decimal("0"))
+        total = subtotal + sale.extra_income
+        profit = total - cost - sale.transport_cost - sale.other_expenses
+        balance = max(total - sale.paid_amount, Decimal("0"))
+        key_day = str(local_day)
+        if key_day in seven_days:
+            seven_days[key_day] += float(total)
+
+        for key, limit in (("1", 1), ("7", 7), ("30", 30), ("all", None)):
+            if limit is not None and not (0 <= ago < limit):
+                continue
+            data = periods[key]
+            data["sales_count"] += 1
+            data["sales_total"] += float(total)
+            data["profit_total"] += float(profit)
+            data["pending_balance"] += float(balance)
+            for line in sale.lines:
+                product_key = line.product_id
+                product = top_units[key][product_key]
+                product["name"] = line.product_name
+                product["units"] += line.quantity
+                product["total"] += float(line.quantity * line.unit_price)
+
+    for key, data in periods.items():
+        for metric in ("sales_total", "profit_total", "pending_balance"):
+            data[metric] = round(data[metric], 2)
+        top = sorted(top_units[key].items(), key=lambda p: p[1]["units"], reverse=True)[:5]
+        data["top_products"] = [
+            {"product_id": product_id, "name": value["name"],
+             "units": value["units"], "total": round(value["total"], 2),
+             "photo_url": photos.get(product_id)}
+            for product_id, value in top
+        ]
+
+    gallery = []
+    seen = set()
+    for product_id, name, photo_id in db.execute(
+        select(Product.id, Product.name, Photo.id)
+        .join(Photo, Photo.product_id == Product.id)
+        .join(CatalogEntry, CatalogEntry.product_id == Product.id)
+        .where(Product.active == True, CatalogEntry.published == True)
+        .order_by(Product.id.desc(), Photo.id.asc())
+        .limit(90)
+    ):
+        if product_id not in seen:
+            gallery.append({"product_id": product_id, "name": name,
+                            "photo_url": f"/api/photos/{photo_id}"})
+            seen.add(product_id)
+        if len(gallery) >= 8:
+            break
+
+    return {
+        "periods": periods,
+        "daily": [{"date": day, "total": round(total, 2)}
+                  for day, total in seven_days.items()],
+        "gallery": gallery,
+        "images_available": len(photos),
+        "mode": "datos_reales_sin_ia_de_pago",
+    }
