@@ -88,3 +88,7 @@
 .bot-top-product .bot-product-label{flex:1;min-width:0}
 .bot-top-product strong{margin-left:auto}
 @media(max-width:680px){.bot-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.bot-gallery-item .bot-photo-frame{height:118px}.bot-top-product .bot-photo-frame{width:42px;height:42px}}
+
+.bot-delivery-banner{margin:18px 0 9px;max-height:240px;border:1px solid #376175;border-radius:15px;overflow:hidden;background:#193b51}
+.bot-delivery-banner img{display:block;width:100%;height:auto;max-height:240px;object-fit:cover}
+@media(max-width:560px){.bot-delivery-banner{max-height:180px}.bot-delivery-banner img{min-height:150px;object-fit:cover;object-position:center}}
