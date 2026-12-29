@@ -7,9 +7,9 @@
   <title>AI Office · MegaBot</title>
   <link rel="icon" href="/static/megacompra-icon-minimal-192.webp">
   <link rel="stylesheet" href="/static/office.css?v=1">
-  <link rel="stylesheet" href="/static/office-bots.css?v=1">
-  <script src="/static/office.js?v=1" defer></script>
-  <script src="/static/office-bots.js?v=1" defer></script>
+  <link rel="stylesheet" href="/static/office-bots.css?v=2">
+  <script src="/static/office.js?v=2" defer></script>
+  <script src="/static/office-bots.js?v=2" defer></script>
 </head>
 <body>
   <div class="workspace">
@@ -102,6 +102,11 @@
           <section class="bot-subpanel"><small class="overline">MOVIMIENTO DE PRODUCTOS</small><h3>Los 5 más vendidos</h3>
             <ol id="stats-bot-top" class="bot-ranked"></ol></section>
         </div>
+        <section class="bot-subpanel bot-gallery-panel" aria-label="Fotografías reales de MegaCompra">
+          <div class="bot-panel-header"><div><small class="overline">CATÁLOGO VISUAL</small><h3>Productos con fotografías reales</h3></div><span class="bot-gallery-label">Imágenes cargadas en MegaBot</span></div>
+          <div id="stats-bot-gallery" class="bot-gallery-grid" aria-live="polite"></div>
+          <p id="stats-bot-gallery-empty" class="bot-note">La galería se carga cuando abres las estadísticas.</p>
+        </section>
         <div id="stats-bot-insight" class="bot-insight" role="status">El asistente mostrará recomendaciones calculadas con las ventas registradas.</div>
         <p id="stats-bot-limit" class="bot-note">Los datos por fecha se calculan sobre las últimas 500 ventas consultables.</p>
       </div>
