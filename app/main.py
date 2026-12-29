@@ -57,6 +57,8 @@ async def headers(request,call_next):
     if request.method == 'GET' and response.status_code == 200 and request.url.path.startswith('/api/photos/'):
         response.headers['Cache-Control'] = 'private, max-age=900'
         response.headers['Vary'] = 'Cookie'
+    elif request.method == 'GET' and response.status_code == 200 and request.url.path.startswith('/catalogo/foto/'):
+        response.headers['Cache-Control'] = 'public, max-age=300'
     elif request.method == 'GET' and response.status_code == 200 and request.url.path.startswith('/static/'):
         response.headers['Cache-Control'] = 'public, max-age=300'
     else:
@@ -894,7 +896,10 @@ async def add_photos(product_id:int,photos:list[UploadFile]=File(...),user=Depen
 def serve_photo(photo_id:int,user=Depends(authenticated),db:Session=Depends(get_db)):
     p=db.get(Photo,photo_id)
     if not p:raise HTTPException(404,'Foto no encontrada')
-    try:return Response(storage.read(p.filename,'originales'),media_type='image/jpeg')
+    filename=p.filename
+    # No reservar una conexión de base de datos mientras descarga una foto.
+    db.close()
+    try:return Response(storage.read(filename,'originales'),media_type='image/jpeg')
     except (FileNotFoundError,RuntimeError):raise HTTPException(404,'Fotografía no disponible')
 
 @app.delete('/api/photos/{photo_id}')
@@ -1264,17 +1269,21 @@ def job_images(job_id:int,user=Depends(authenticated),db:Session=Depends(get_db)
 def serve_generated(image_id:int,user=Depends(authenticated),db:Session=Depends(get_db)):
     image=db.get(GeneratedImage,image_id)
     if not image:raise HTTPException(404,'Imagen no encontrada')
-    try:return Response(storage.read(image.filename,'anuncios'),media_type='image/jpeg')
+    filename=image.filename
+    db.close()
+    try:return Response(storage.read(filename,'anuncios'),media_type='image/jpeg')
     except (FileNotFoundError,RuntimeError):raise HTTPException(404,'El archivo ya no está disponible')
 
 @app.get('/api/generated/{image_id}/download')
 def download_generated_jpg(image_id:int,user=Depends(authenticated),db:Session=Depends(get_db)):
     image=db.get(GeneratedImage,image_id)
     if not image:raise HTTPException(404,'Imagen no encontrada')
-    try:content=storage.read(image.filename,'anuncios')
+    filename,job_id,stored_id=image.filename,image.job_id,image.id
+    db.close()
+    try:content=storage.read(filename,'anuncios')
     except (FileNotFoundError,RuntimeError):raise HTTPException(404,'El archivo ya no está disponible')
     return Response(content,media_type='image/jpeg',headers={
-        'Content-Disposition':f'attachment; filename="MegaCompra_{image.job_id}_{image.id}.jpg"'})
+        'Content-Disposition':f'attachment; filename="MegaCompra_{job_id}_{stored_id}.jpg"'})
 
 @app.delete('/api/jobs/{job_id}')
 async def delete_generated_job(job_id:int,user=Depends(check_csrf),db:Session=Depends(get_db)):
