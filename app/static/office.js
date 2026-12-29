@@ -38,6 +38,7 @@ function render(){
   const filter=$('#filter').value;
   const matches=items.filter(p=>{
     if(filter==='ready'&&!p.ready)return false;
+    if(filter==='draftable'&&!p.draftable)return false;
     if(filter==='pending'&&p.ready)return false;
     if(filter==='unpublished'&&p.published)return false;
     if(filter==='published'&&!p.published)return false;
@@ -51,7 +52,7 @@ function render(){
       '<span class="item-body"><span class="item-name">'+name+'</span>'+
       '<span class="item-meta">'+sku+' · '+(p.published?'Publicado en catálogo web':'Sin publicar en catálogo web')+'</span>'+
       '<span class="item-price">'+currency(p.price)+'</span></span>'+
-      '<span class="indicator '+(p.ready?'':'bad')+'">'+(p.ready?'Listo':'Revisar')+'</span></button>';
+      '<span class="indicator '+(p.draftable?'':'bad')+'">'+(p.ready?'Con foto':p.draftable?'Texto posible':'Revisar')+'</span></button>';
   }).join(''):'<p class="muted">No hay productos con este filtro.</p>';
 }
 function selectItem(id){
@@ -64,10 +65,10 @@ function selectItem(id){
   $('#reply-text').value='';$('#copy-reply').disabled=true;
   $('#selected-alert').classList.toggle('warning',!item.ready);
   $('#selected-alert').textContent=item.name+' · '+item.sku+'\n'+
-    (item.ready?'Ficha preparada. Revisa el borrador antes de usarlo.':'Por revisar: '+item.blockers.join('; ')+'.')+
+    (item.ready?'Ficha con foto y precio. Revisa el borrador antes de usarlo.':item.draftable?'Puedes preparar el texto, pero primero sube la fotografía para publicar.':'Por revisar: '+item.blockers.join('; ')+'.')+
     (item.published?'\nIMPORTANTE: conservar el precio previamente publicado. No publicar otra copia sin verificar.':'');
   document.querySelector('.editor-panel').scrollIntoView({block:'start',behavior:'smooth'});
-  if(!item.ready)return;
+  if(!item.draftable)return;
   getJson('/ad/'+id).then(ad=>{
     if(selectedId!==id)return;
     selectedAd=ad;
@@ -107,11 +108,11 @@ async function start(){
   try{
     const data=await getJson('/items');
     items=data.items;
-    for(const [name,key] of [['total','total'],['ready','ready'],['review','needs_review'],['published','published']]){
+    for(const [name,key] of [['total','total'],['ready','draftable'],['review','needs_review'],['published','published']]){
       $('#count-'+name).textContent=data.summary[key];
     }
     render();
-    if(data.summary.ready===0){
+    if(data.summary.draftable===0){
       $('#list-status').textContent='Todavía no hay fichas listas para anunciar. Completa fotografías y disponibilidad.';
     }
   }catch(e){
