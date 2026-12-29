@@ -9,9 +9,11 @@
   <link rel="stylesheet" href="/static/office.css?v=1">
   <link rel="stylesheet" href="/static/office-bots.css?v=3">
   <link rel="stylesheet" href="/static/office-supplier.css?v=1">
+  <link rel="stylesheet" href="/static/office-virtual.css?v=1">
   <script src="/static/office.js?v=2" defer></script>
   <script src="/static/office-bots.js?v=2" defer></script>
   <script src="/static/office-supplier.js?v=1" defer></script>
+  <script src="/static/office-virtual.js?v=1" defer></script>
 </head>
 <body>
   <div class="workspace">
@@ -22,19 +24,69 @@
     <section class="hero">
       <div>
         <div class="eyebrow"><span class="pulse"></span> Centro de automatización comercial</div>
-        <h1>Tu oficina digital <em>ahora tiene tres módulos.</em></h1>
+        <h1>Tu oficina digital <em>con bots en movimiento.</em></h1>
         <p>Prepara anuncios, analiza ventas y organiza entregas en un mismo lugar. Los módulos funcionan con tus datos y reglas, sin contratar inteligencia artificial de pago.</p>
       </div>
       <div class="hero-icon" aria-hidden="true">✦</div>
     </section>
     <div class="alert" role="note"><strong>Modo seguro: preparación manual.</strong> Los precios de productos publicados anteriormente siguen en revisión; no se recalculan ni se envían automáticamente. Los mensajes de Marketplace personal no están conectados.</div>
     <nav class="office-switch" role="tablist" aria-label="Bots de AI Office">
-      <button type="button" role="tab" data-office-view="publicaciones" aria-selected="true">📢 Bot de publicaciones</button>
+      <button type="button" role="tab" data-office-view="central" aria-selected="true">🏢 Oficina virtual</button>
+      <button type="button" role="tab" data-office-view="publicaciones" aria-selected="false">📢 Bot de publicaciones</button>
       <button type="button" role="tab" data-office-view="estadisticas" aria-selected="false">📊 Bot de estadísticas</button>
       <button type="button" role="tab" data-office-view="entregas" aria-selected="false">📅 Bot de entregas</button>
       <button type="button" role="tab" data-office-view="importadora" aria-selected="false">🔔 Bot novedades importadora</button>
     </nav>
-    <div id="office-view-publicaciones" class="office-view">
+    <section id="office-view-central" class="office-view" aria-label="Oficina virtual animada y reportes">
+      <div class="virtual-head">
+        <div>
+          <div class="overline">MEGABOT · CENTRO DE OPERACIONES</div>
+          <h2>Tu oficina virtual</h2>
+          <p>Mira a tus cuatro asistentes en sus escritorios, consulta sus actividades registradas y descarga sus reportes. La animación es ilustrativa; los números son reales.</p>
+        </div>
+        <div class="virtual-head-actions">
+          <span class="virtual-connection"><span id="virtual-connection-light" class="virtual-connection-light"></span><span id="virtual-sync-state">Conectando con MegaBot…</span></span>
+          <button type="button" id="virtual-refresh" class="virtual-button">↻ Actualizar informes</button>
+        </div>
+      </div>
+      <div class="virtual-office-scene">
+        <div class="virtual-scenes-top">
+          <div class="virtual-scenery-title"><span class="virtual-open-sign">●</span> MEGACOMPRA <em>AI OFFICE</em></div>
+          <div class="virtual-scenery-clock" id="virtual-last-checked">Sin consulta todavía</div>
+        </div>
+        <div class="virtual-rooms" id="virtual-rooms" aria-label="Escritorios de los cuatro bots"></div>
+        <div class="virtual-corridor">
+          <div class="virtual-corridor-line"></div>
+          <div class="virtual-corridor-sign">Pasillo de operaciones · 4 departamentos · datos verificados</div>
+          <div class="virtual-corridor-line"></div>
+        </div>
+      </div>
+      <div class="virtual-lower">
+        <section class="virtual-report-panel" aria-labelledby="virtual-report-title">
+          <div class="virtual-report-heading">
+            <div><span class="overline">INFORME DEL DEPARTAMENTO</span><h3 id="virtual-report-title">Selecciona un bot</h3><p id="virtual-report-description">Haz clic en uno de los escritorios para consultar el reporte de sus registros.</p></div>
+            <span class="virtual-report-status" id="virtual-report-status">Sin consultar</span>
+          </div>
+          <div id="virtual-report-metrics" class="virtual-report-metrics"></div>
+          <div class="virtual-report-footer">
+            <p id="virtual-report-time">Reportes vinculados a los datos guardados en MegaBot.</p>
+            <div class="virtual-report-buttons">
+              <button id="virtual-download" class="virtual-button" type="button" disabled>↓ Descargar reporte CSV</button>
+              <button id="virtual-print" class="virtual-button" type="button" disabled>⎙ Imprimir reporte</button>
+              <button id="virtual-enter" class="virtual-button virtual-primary" type="button" disabled>Entrar a su oficina →</button>
+            </div>
+          </div>
+        </section>
+        <section class="virtual-activity-panel" aria-labelledby="virtual-activity-title">
+          <span class="overline">BITÁCORA REAL DE MEGABOT</span>
+          <h3 id="virtual-activity-title">Últimas acciones registradas</h3>
+          <div id="virtual-activity-feed" class="virtual-activity-feed"><p class="virtual-muted">Consultando actividad…</p></div>
+          <p class="virtual-muted">Estos registros no significan que los personajes ejecuten tareas automáticamente. Las acciones son operaciones guardadas en el sistema.</p>
+        </section>
+      </div>
+      <p class="virtual-footnote">La oficina virtual utiliza animaciones ligeras de CSS y una consulta compacta al abrirla. No hay personajes que publiquen por su cuenta, ni seguimiento autónomo de WhatsApp. No altera precios, ventas ni stock.</p>
+    </section>
+    <div id="office-view-publicaciones" class="office-view hidden">
     <section class="stats" aria-label="Resumen del catálogo">
       <div class="stat"><small>Productos</small><strong id="count-total">—</strong></div>
       <div class="stat"><small>Textos de anuncios preparables</small><strong id="count-ready">—</strong></div>
