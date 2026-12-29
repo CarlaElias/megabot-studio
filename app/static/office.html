@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111624">
+  <title>AI Office · MegaBot</title>
+  <link rel="icon" href="/static/megacompra-icon-minimal-192.webp">
+  <link rel="stylesheet" href="/static/office.css?v=1">
+  <script src="/static/office.js?v=1" defer></script>
+</head>
+<body>
+  <div class="workspace">
+    <header class="top">
+      <div class="brand"><img src="/static/megacompra-icon-minimal-192.webp" alt="MegaCompra"><span><strong>MEGABOT</strong><small>AI OFFICE · VERSIÓN DE PRUEBA</small></span></div>
+      <a class="back" href="/">← Panel principal</a>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow"><span class="pulse"></span> Centro de automatización comercial</div>
+        <h1>Tu oficina digital <em>ya tiene su primer módulo.</em></h1>
+        <p>Prepara anuncios de productos nuevos y respuestas comerciales con datos de MegaBot. No inicia sesión en Facebook, no publica anuncios y no envía mensajes por su cuenta.</p>
+      </div>
+      <div class="hero-icon" aria-hidden="true">✦</div>
+    </section>
+    <div class="alert" role="note"><strong>Modo seguro: preparación manual.</strong> Los precios de productos publicados anteriormente siguen en revisión; no se recalculan ni se envían automáticamente. Los mensajes de Marketplace personal no están conectados.</div>
+    <section class="stats" aria-label="Resumen del catálogo">
+      <div class="stat"><small>Productos</small><strong id="count-total">—</strong></div>
+      <div class="stat"><small>Listos para borrador</small><strong id="count-ready">—</strong></div>
+      <div class="stat"><small>Requieren revisión</small><strong id="count-review">—</strong></div>
+      <div class="stat"><small>Ya en catálogo web</small><strong id="count-published">—</strong></div>
+    </section>
+    <div class="columns">
+      <section class="panel products-panel" aria-labelledby="items-title">
+        <div class="panelhead"><div><small class="overline">INVENTARIO CONECTADO</small><h2 id="items-title">Preparar publicaciones</h2></div><a class="download" href="/api/office/export.csv" download>↓ Exportar borradores CSV</a></div>
+        <div class="controls">
+          <input id="search" type="search" placeholder="Buscar por producto o código…" aria-label="Buscar productos">
+          <select id="filter" aria-label="Filtrar productos">
+            <option value="ready">Listos para preparar</option>
+            <option value="pending">Requieren revisión</option>
+            <option value="unpublished">Sin publicar en catálogo web</option>
+            <option value="published">Ya publicados en catálogo web</option>
+            <option value="all">Todos los productos</option>
+          </select>
+        </div>
+        <p id="list-status" class="muted" aria-live="polite">Consultando el inventario…</p>
+        <div id="product-list" class="product-list"></div>
+      </section>
+      <section class="panel editor-panel" aria-labelledby="details-title">
+        <div class="panelhead"><div><small class="overline">VISTA PREVIA</small><h2 id="details-title">Anuncios y mensajes</h2></div><span class="chip">Sin envíos reales</span></div>
+        <div id="selected" class="selected-empty">Selecciona un producto para preparar su anuncio y probar cómo respondería MegaBot.</div>
+        <div class="editor hidden" id="editor">
+          <div id="selected-alert" class="subalert" role="status"></div>
+          <div class="tabs" role="tablist" aria-label="Herramientas">
+            <button type="button" class="tab active" data-tab="ad" aria-selected="true">Anuncio</button>
+            <button type="button" class="tab" data-tab="reply" aria-selected="false">Respuesta de prueba</button>
+          </div>
+          <div id="tab-ad">
+            <label for="ad-title">Título del anuncio</label>
+            <input id="ad-title" readonly placeholder="Seleccione producto">
+            <label for="ad-text">Descripción lista para copiar</label>
+            <textarea id="ad-text" rows="12" readonly></textarea>
+            <button class="primary" id="copy-ad" type="button" disabled>Copiar anuncio</button>
+          </div>
+          <div id="tab-reply" class="hidden">
+            <label for="question">¿Qué te escribió el comprador?</label>
+            <textarea id="question" rows="3" maxlength="500" placeholder="Hola, ¿todavía está disponible? ¿Cuánto cuesta?"></textarea>
+            <button class="primary" id="preview-reply" type="button">Preparar respuesta</button>
+            <label for="reply-text">Respuesta sugerida (NO enviada)</label>
+            <textarea id="reply-text" rows="10" readonly placeholder="Aquí aparecerá una respuesta basada en el producto."></textarea>
+            <button class="secondary" id="copy-reply" type="button" disabled>Copiar respuesta</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="bottom">
+      <h2>¿Qué sigue?</h2>
+      <div class="steps">
+        <div><span>01</span><strong>Revisar fichas</strong><small>Confirmar fotos, precios y disponibilidad.</small></div>
+        <div><span>02</span><strong>Probar el vendedor</strong><small>Verificar respuestas de preguntas reales.</small></div>
+        <div><span>03</span><strong>Conectar mensajería</strong><small>Solicitar permisos de Meta Messenger empresarial o WhatsApp Business.</small></div>
+      </div>
+    </section>
+    <footer>MEGACOMPRA · Control comercial privado · No automatiza Marketplace personal</footer>
+  </div>
+  <div id="toast" class="toast hidden" role="status"></div>
+</body>
+</html>
