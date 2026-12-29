@@ -55,9 +55,9 @@
   let deliveries=[],deliveryLoaded=false,selectedDate='',calYear=0,calMonth=0;
   const statuses=['Pendiente','Confirmado','En camino','Entregado','Cancelado'];
   function showView(name){
-    if(!['publicaciones','estadisticas','entregas','importadora'].includes(name))name='publicaciones';
+    if(!['central','publicaciones','estadisticas','entregas','importadora'].includes(name))name='central';
     activeView=name;
-    for(const view of ['publicaciones','estadisticas','entregas','importadora']){
+    for(const view of ['central','publicaciones','estadisticas','entregas','importadora']){
       $x('office-view-'+view).classList.toggle('hidden',view!==name);
     }
     document.querySelectorAll('[data-office-view]').forEach(button=>{
