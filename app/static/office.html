@@ -7,7 +7,9 @@
   <title>AI Office · MegaBot</title>
   <link rel="icon" href="/static/megacompra-icon-minimal-192.webp">
   <link rel="stylesheet" href="/static/office.css?v=1">
+  <link rel="stylesheet" href="/static/office-bots.css?v=1">
   <script src="/static/office.js?v=1" defer></script>
+  <script src="/static/office-bots.js?v=1" defer></script>
 </head>
 <body>
   <div class="workspace">
@@ -18,12 +20,18 @@
     <section class="hero">
       <div>
         <div class="eyebrow"><span class="pulse"></span> Centro de automatización comercial</div>
-        <h1>Tu oficina digital <em>ya tiene su primer módulo.</em></h1>
-        <p>Prepara anuncios de productos nuevos y respuestas comerciales con datos de MegaBot. No inicia sesión en Facebook, no publica anuncios y no envía mensajes por su cuenta.</p>
+        <h1>Tu oficina digital <em>ahora tiene tres módulos.</em></h1>
+        <p>Prepara anuncios, analiza ventas y organiza entregas en un mismo lugar. Los módulos funcionan con tus datos y reglas, sin contratar inteligencia artificial de pago.</p>
       </div>
       <div class="hero-icon" aria-hidden="true">✦</div>
     </section>
     <div class="alert" role="note"><strong>Modo seguro: preparación manual.</strong> Los precios de productos publicados anteriormente siguen en revisión; no se recalculan ni se envían automáticamente. Los mensajes de Marketplace personal no están conectados.</div>
+    <nav class="office-switch" role="tablist" aria-label="Bots de AI Office">
+      <button type="button" role="tab" data-office-view="publicaciones" aria-selected="true">📢 Bot de publicaciones</button>
+      <button type="button" role="tab" data-office-view="estadisticas" aria-selected="false">📊 Bot de estadísticas</button>
+      <button type="button" role="tab" data-office-view="entregas" aria-selected="false">📅 Bot de entregas</button>
+    </nav>
+    <div id="office-view-publicaciones" class="office-view">
     <section class="stats" aria-label="Resumen del catálogo">
       <div class="stat"><small>Productos</small><strong id="count-total">—</strong></div>
       <div class="stat"><small>Textos de anuncios preparables</small><strong id="count-ready">—</strong></div>
@@ -73,6 +81,75 @@
         </div>
       </section>
     </div>
+    </div>
+    <section id="office-view-estadisticas" class="office-view hidden" aria-label="Bot de estadísticas">
+      <div class="bot-panel">
+        <div class="bot-panel-header">
+          <div class="bot-intro"><small class="overline">BOT 02 · SIN API DE PAGO</small><h2>Asistente de estadísticas</h2>
+            <p>Consulta ventas confirmadas, ganancias estimadas, dinero por cobrar y productos con mayor movimiento. No modifica precios ni información comercial.</p></div>
+          <div class="bot-panel-actions"><label for="stats-period">Período</label>
+            <select id="stats-period" aria-label="Período de estadísticas"><option value="1">Hoy</option><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="all">Todo el histórico</option></select>
+            <button type="button" id="stats-refresh">↻ Actualizar</button>
+            <button type="button" id="stats-export">↓ Exportar CSV</button>
+          </div>
+        </div>
+        <p class="bot-status" id="stats-bot-message" role="status">Selecciona este bot para consultar las ventas.</p>
+        <h3 id="stats-bot-heading">Resumen</h3>
+        <div id="stats-bot-cards" class="bot-kpis" aria-live="polite"></div>
+        <div class="bot-two-col">
+          <section class="bot-subpanel"><small class="overline">TENDENCIA DIARIA</small><h3>Ventas de los últimos 7 días</h3>
+            <div id="stats-bot-chart" class="bot-chart" role="img" aria-label="Gráfico de ventas diarias"></div></section>
+          <section class="bot-subpanel"><small class="overline">MOVIMIENTO DE PRODUCTOS</small><h3>Los 5 más vendidos</h3>
+            <ol id="stats-bot-top" class="bot-ranked"></ol></section>
+        </div>
+        <div id="stats-bot-insight" class="bot-insight" role="status">El asistente mostrará recomendaciones calculadas con las ventas registradas.</div>
+        <p id="stats-bot-limit" class="bot-note">Los datos por fecha se calculan sobre las últimas 500 ventas consultables.</p>
+      </div>
+    </section>
+    <section id="office-view-entregas" class="office-view hidden" aria-label="Bot de calendario de entregas">
+      <div class="bot-panel">
+        <div class="bot-panel-header">
+          <div class="bot-intro"><small class="overline">BOT 03 · SIN COSTO ADICIONAL</small><h2>Asistente de entregas</h2>
+            <p>Revisa lo que debes entregar hoy, detecta horarios atrasados, organiza fechas y registra nuevos compromisos. Los datos se comparten con tu calendario habitual de MegaBot.</p></div>
+          <div class="bot-panel-actions"><button type="button" id="delivery-bot-refresh">↻ Actualizar agenda</button></div>
+        </div>
+        <p class="bot-status" id="deliveries-bot-message" role="status">Selecciona este bot para consultar la agenda.</p>
+        <div id="delivery-bot-cards" class="bot-kpis" aria-live="polite"></div>
+        <div id="delivery-bot-alert" class="bot-alert" role="status">Las alertas se mostrarán cuando abras el calendario.</div>
+        <div class="bot-calendar-layout">
+          <section class="bot-subpanel" aria-label="Calendario mensual">
+            <div class="bot-month-bar"><h3 id="delivery-bot-month">Calendario</h3><div class="bot-month-tools">
+              <button type="button" id="delivery-bot-prev" aria-label="Mes anterior">‹</button>
+              <button type="button" id="delivery-bot-today">Hoy</button>
+              <button type="button" id="delivery-bot-next" aria-label="Mes siguiente">›</button>
+            </div></div>
+            <div class="bot-week-labels"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>
+            <div id="delivery-bot-grid" class="bot-calendar-grid"></div>
+            <p class="bot-note">Selecciona un día para consultar sus entregas. Las fechas y horas se interpretan según La Paz, Bolivia.</p>
+          </section>
+          <section class="bot-subpanel" aria-label="Entregas de la fecha seleccionada">
+            <h3 id="delivery-bot-day-title">Entregas seleccionadas</h3>
+            <div id="delivery-bot-list" class="bot-delivery-list"></div>
+          </section>
+        </div>
+        <div class="bot-two-col" style="margin-top:17px">
+          <section class="bot-subpanel"><small class="overline">CREAR COMPROMISO</small><h3>Registrar una entrega</h3>
+            <form id="delivery-bot-form" class="bot-form-grid">
+              <label>Cliente *<input id="bot-client" type="text" maxlength="140" required autocomplete="name" placeholder="Nombre del cliente"></label>
+              <label>Teléfono<input id="bot-phone" type="tel" maxlength="40" placeholder="Número de contacto"></label>
+              <label>Fecha y hora *<input id="bot-scheduled" type="datetime-local" required></label>
+              <label>Producto o pedido<input id="bot-product" type="text" maxlength="240" placeholder="Ej. Set de 3 recipientes"></label>
+              <label class="bot-span2">Lugar de entrega *<input id="bot-location" type="text" maxlength="250" required placeholder="Correos – Estación Central, domicilio, etc."></label>
+              <label class="bot-span2">Notas<textarea id="bot-notes" maxlength="500" placeholder="Referencia, persona que recibe, observaciones"></textarea></label>
+              <button class="bot-span2" id="delivery-bot-save" type="submit">+ Guardar entrega en MegaBot</button>
+            </form>
+          </section>
+          <section class="bot-subpanel"><small class="overline">PRÓXIMOS COMPROMISOS</small><h3>Próximos 7 días</h3><ul id="delivery-bot-upcoming" class="bot-upcoming"></ul>
+            <p class="bot-note">Este asistente no envía WhatsApp ni recordatorios externos por su cuenta. Muestra avisos al abrir o actualizar el panel, sin contratar servicios adicionales.</p>
+          </section>
+        </div>
+      </div>
+    </section>
     <section class="bottom">
       <h2>¿Qué sigue?</h2>
       <div class="steps">
