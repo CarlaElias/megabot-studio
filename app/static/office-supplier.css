@@ -1,0 +1,36 @@
+/* MegaBot · Monitor gratuito del catálogo de importadora */
+.watch-disclosure{margin:18px 0 12px;padding:15px 18px;border-radius:13px;background:linear-gradient(110deg,#243445,#253e42);border:1px solid #507778;color:#deedf5}
+.watch-disclosure strong{display:block;font-size:14px;color:#bff1e9}
+.watch-disclosure p{font-size:12px;line-height:1.6;margin:8px 0 0;color:#d3e0eb}
+.watch-two-col{grid-template-columns:1fr 1fr}
+.watch-alert-list{max-height:540px;overflow:auto;margin-top:12px;scrollbar-color:#425b74 transparent}
+.watch-alert{border:1px solid #334e66;border-radius:12px;padding:13px;margin:0 0 10px;background:#1d2d41;overflow-wrap:anywhere}
+.watch-alert.watch-reviewed{opacity:.65}
+.watch-alert-head{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.watch-alert-head strong{font-size:13px;line-height:1.4}
+.watch-alert-head span{font-size:10px;padding:4px 8px;border-radius:9px;background:#225554;border:1px solid #377f7e;color:#c5f5e9;white-space:nowrap}
+.watch-alert-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:9px}
+.watch-alert-footer small{font-size:11px;color:#9caec1}
+.watch-alert-footer button{background:#253f4f;color:#d2f7ef;border:1px solid #517783;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:700}
+.watch-alert-footer button:hover{background:#2e5866}
+.watch-filter-label{font-size:12px;color:#c4d9e4;display:flex;align-items:center;gap:7px}
+.watch-filter-label select{background:#1e3446;color:#f2faff;border:1px solid #486679;border-radius:8px;padding:9px;max-width:190px}
+.watch-form-label{display:block;color:#d7e8f0;font-size:12px;font-weight:700;margin:15px 0 7px}
+#watch-import-file,#watch-import-text,#watch-search{display:block;width:100%;border:1px solid #48657c;border-radius:10px;background:#101f31;color:#eff8ff;padding:11px}
+#watch-import-text{resize:vertical;min-height:134px;font:12px/1.55 ui-monospace,Consolas,monospace}
+.watch-example{padding:12px;border-radius:9px;background:#0d2633;border:1px dashed #527e87;font:12px/1.5 ui-monospace,Consolas,monospace;color:#baf3dd;white-space:pre-wrap;overflow-wrap:anywhere}
+.watch-checkbox{display:flex;align-items:flex-start;gap:9px;font-size:12px;color:#d9e9ee;margin:18px 0;cursor:pointer}
+.watch-checkbox input{margin-top:2px;flex-shrink:0}
+.watch-import-button{width:100%;padding:12px;border:0;border-radius:11px;font-weight:800;color:#07362e;background:#57dbb6}
+.watch-import-button:disabled{opacity:.55;cursor:not-allowed}
+.watch-product-list{margin-top:12px;max-height:460px;overflow:auto}
+.watch-product{display:flex;align-items:center;gap:11px;border-bottom:1px solid #33475c;padding:11px 4px;min-width:0}
+.watch-product .watch-product-icon{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;background:#244052;border-radius:9px}
+.watch-product>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.watch-product strong{font-size:12px;overflow-wrap:anywhere}
+.watch-product small{font-size:11px;color:#96b1c4}
+.watch-product>span:last-child{font-weight:700;color:#9ceacf;white-space:nowrap;font-size:12px}
+#watch-import-result{margin-top:11px}
+.bot-action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:13px}
+@media(max-width:980px){.watch-two-col{grid-template-columns:1fr}}
+@media(max-width:580px){.watch-alert-head{flex-direction:column}.watch-alert-head span{white-space:normal}.watch-alert-footer{align-items:flex-start;flex-wrap:wrap}.watch-product>span:last-child{font-size:11px}.watch-filter-label{width:100%;justify-content:space-between}}
