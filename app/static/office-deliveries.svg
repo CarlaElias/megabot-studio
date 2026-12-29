@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 260" role="img" aria-labelledby="t d">
+<title id="t">Calendario y rutas de entregas MegaCompra</title>
+<desc id="d">Ilustración decorativa de un vehículo de reparto, paquetes y montañas de La Paz.</desc>
+<defs>
+  <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#193a58"/><stop offset="1" stop-color="#153b42"/></linearGradient>
+  <linearGradient id="van" x2="0" x1="1"><stop stop-color="#5ce1bb"/><stop offset="1" stop-color="#26b7a8"/></linearGradient>
+  <filter id="sh"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-opacity=".24"/></filter>
+</defs>
+<rect width="980" height="260" rx="22" fill="url(#sky)"/>
+<path d="M0 193 65 145 120 180 212 96 310 177 401 124 480 187 555 126 620 168 703 90 781 164 867 116 980 198v62H0Z" fill="#244a5a" opacity=".75"/>
+<path d="M0 226 90 190 165 226 280 162 380 225 463 186 541 231 655 159 762 223 865 185 980 226v34H0Z" fill="#1c3446"/>
+<path d="M0 235h980" stroke="#698ca0" stroke-width="2" stroke-dasharray="22 20" opacity=".65"/>
+<g opacity=".8" fill="none" stroke="#6ce6ce" stroke-width="3"><path d="M66 65c60-35 80 42 138 4s114-5 157 5" stroke-dasharray="7 12"/><circle cx="66" cy="65" r="7" fill="#1f5f64"/><circle cx="361" cy="74" r="7" fill="#1f5f64"/></g>
+<g transform="translate(548 77)" filter="url(#sh)">
+  <rect x="15" y="38" width="230" height="87" rx="14" fill="url(#van)"/>
+  <path d="M245 63h56l46 43v19H245Z" fill="#e5faf1"/>
+  <path d="M265 72h27l29 31h-56Z" fill="#1c5a68"/>
+  <rect x="31" y="51" width="86" height="55" rx="8" fill="#218c86" opacity=".6"/>
+  <path d="M52 78h44m-22-22v44" stroke="#b8f8e6" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="80" cy="125" r="26" fill="#203347" stroke="#90d7d0" stroke-width="6"/>
+  <circle cx="276" cy="125" r="26" fill="#203347" stroke="#90d7d0" stroke-width="6"/>
+  <circle cx="80" cy="125" r="8" fill="#c0ece3"/>
+  <circle cx="276" cy="125" r="8" fill="#c0ece3"/>
+</g>
+<g transform="translate(74 115)" filter="url(#sh)"><rect x="0" y="28" width="67" height="58" rx="6" fill="#ecc796"/><path d="M0 38 34 53 67 38M34 53v33" stroke="#bb976a" stroke-width="4" fill="none"/><rect x="82" y="0" width="52" height="85" rx="7" fill="#d7ad79"/><path d="M82 14l26 13 26-13M108 27v57" stroke="#a67e54" stroke-width="3" fill="none"/></g>
+<g fill="#edf7ff" font-family="Arial,Helvetica,sans-serif"><text x="69" y="53" font-size="23" font-weight="700" letter-spacing="1">ENTREGAS ORGANIZADAS</text><text x="69" y="85" font-size="14" opacity=".85">La Paz · El Alto · Rutas y horarios</text></g>
+</svg>
