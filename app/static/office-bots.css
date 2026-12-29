@@ -72,3 +72,19 @@
 .bot-alert.bot-warning{border-color:#ce9863;background:#453629;color:#ffe0b4}
 @media(max-width:900px){.bot-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bot-two-col,.bot-calendar-layout{grid-template-columns:1fr}}
 @media(max-width:560px){.office-switch{display:grid;grid-template-columns:1fr;gap:8px}.office-switch button{min-width:0;width:100%}.bot-panel{padding:15px}.bot-kpis{gap:8px}.bot-kpi{padding:12px}.bot-kpi strong{font-size:19px}.bot-form-grid{grid-template-columns:1fr}.bot-form-grid .bot-span2{grid-column:auto}.bot-calendar-day{min-height:43px;border-radius:7px;font-size:12px}.bot-calendar-day small{font-size:10px;padding:1px 5px}.bot-week-labels,.bot-calendar-grid{gap:3px}.bot-bar-value{font-size:9px;white-space:normal;text-align:center}.bot-chart{gap:4px}}
+
+/* Fotos reales optimizadas en el panel de estadísticas */
+.bot-gallery-panel{margin-top:17px}
+.bot-gallery-label{font-size:11px;color:var(--muted)}
+.bot-gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 4px}
+.bot-gallery-item{min-width:0;background:#203149;border:1px solid #374e67;border-radius:13px;padding:9px;display:flex;flex-direction:column;gap:9px}
+.bot-gallery-item .bot-photo-frame{width:100%;height:128px;border-radius:9px;background:linear-gradient(145deg,#354764,#1f2d40)}
+.bot-gallery-item small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;color:#d2e2f0;font-size:11px;line-height:1.35;min-height:29px}
+.bot-photo-frame{position:relative;display:inline-flex;overflow:hidden;flex-shrink:0;width:48px;height:48px;background:#2a3e55;border-radius:9px;align-items:center;justify-content:center}
+.bot-product-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}
+.bot-product-photo.bot-photo-error{display:none}
+.bot-photo-fallback{display:flex;align-items:center;justify-content:center;font-size:22px;z-index:0}
+.bot-ranked .bot-top-product{gap:10px;text-align:left}
+.bot-top-product .bot-product-label{flex:1;min-width:0}
+.bot-top-product strong{margin-left:auto}
+@media(max-width:680px){.bot-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.bot-gallery-item .bot-photo-frame{height:118px}.bot-top-product .bot-photo-frame{width:42px;height:42px}}
