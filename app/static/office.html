@@ -8,8 +8,10 @@
   <link rel="icon" href="/static/megacompra-icon-minimal-192.webp">
   <link rel="stylesheet" href="/static/office.css?v=1">
   <link rel="stylesheet" href="/static/office-bots.css?v=3">
+  <link rel="stylesheet" href="/static/office-supplier.css?v=1">
   <script src="/static/office.js?v=2" defer></script>
   <script src="/static/office-bots.js?v=2" defer></script>
+  <script src="/static/office-supplier.js?v=1" defer></script>
 </head>
 <body>
   <div class="workspace">
@@ -30,6 +32,7 @@
       <button type="button" role="tab" data-office-view="publicaciones" aria-selected="true">📢 Bot de publicaciones</button>
       <button type="button" role="tab" data-office-view="estadisticas" aria-selected="false">📊 Bot de estadísticas</button>
       <button type="button" role="tab" data-office-view="entregas" aria-selected="false">📅 Bot de entregas</button>
+      <button type="button" role="tab" data-office-view="importadora" aria-selected="false">🔔 Bot novedades importadora</button>
     </nav>
     <div id="office-view-publicaciones" class="office-view">
     <section class="stats" aria-label="Resumen del catálogo">
@@ -152,6 +155,69 @@
           </section>
           <section class="bot-subpanel"><small class="overline">PRÓXIMOS COMPROMISOS</small><h3>Próximos 7 días</h3><ul id="delivery-bot-upcoming" class="bot-upcoming"></ul>
             <p class="bot-note">Este asistente no envía WhatsApp ni recordatorios externos por su cuenta. Muestra avisos al abrir o actualizar el panel, sin contratar servicios adicionales.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section id="office-view-importadora" class="office-view hidden" aria-label="Bot de novedades de importadora">
+      <div class="bot-panel">
+        <div class="bot-panel-header">
+          <div class="bot-intro">
+            <small class="overline">BOT 04 · MONITOR DE CAMBIOS · GRATIS</small>
+            <h2>Novedades de la importadora</h2>
+            <p>Controla nuevos productos, reposiciones, agotados y cambios de precio. Compara listados verificados del proveedor y recibe avisos dentro de MegaBot sin modificar tus precios publicados.</p>
+          </div>
+          <div class="bot-panel-actions">
+            <a class="bot-action" id="watch-open-source" href="https://wa.me/c/59163247283" target="_blank" rel="noopener noreferrer">↗ Abrir catálogo del proveedor</a>
+            <button type="button" id="watch-refresh">↻ Revisar novedades</button>
+            <button type="button" id="watch-notifications">🔔 Activar avisos del navegador</button>
+          </div>
+        </div>
+        <div class="watch-disclosure">
+          <strong>Estado de conexión: <span id="watch-connection">Sin conexión automática al catálogo de WhatsApp</span></strong>
+          <p>WhatsApp no ofrece en este enlace público una lista de productos que MegaBot pueda descargar de forma autorizada. El bot detecta novedades al comparar las listas que importes; mientras la página esté abierta, también consulta las alertas registradas por otros administradores. Los avisos externos con la página cerrada no están disponibles.</p>
+        </div>
+        <p class="bot-status" id="watch-status" role="status">Selecciona este bot para cargar las novedades del proveedor.</p>
+        <div class="bot-kpis" id="watch-counters"></div>
+        <div class="bot-two-col watch-two-col">
+          <section class="bot-subpanel">
+            <small class="overline">ÚLTIMOS CAMBIOS</small>
+            <div class="bot-panel-header"><h3>Alertas del catálogo externo</h3>
+              <label class="watch-filter-label">Mostrar
+                <select id="watch-filter" aria-label="Filtrar novedades de importadora">
+                  <option value="pending">Por revisar</option><option value="all">Todas</option>
+                  <option value="nuevo">Productos nuevos</option><option value="repuesto">Reposiciones</option><option value="precio">Cambios de precio</option>
+                  <option value="cantidad">Cantidades</option><option value="retirado">Retirados</option>
+                </select>
+              </label>
+            </div>
+            <div id="watch-alert-list" class="watch-alert-list"></div>
+          </section>
+          <section class="bot-subpanel">
+            <small class="overline">COMPARACIÓN SEGURA</small><h3>Actualizar la lista del proveedor</h3>
+            <p class="bot-note">Pega productos del catálogo o carga un CSV que te facilite la importadora. Una fila por producto, con columnas <strong>código;nombre;precio;cantidad</strong>. Ejemplo:</p>
+            <div class="watch-example">IMP-001;Botella térmica;45,50;24
+IMP-002;Organizador de cocina;29;10</div>
+            <label for="watch-import-file" class="watch-form-label">Cargar CSV o TXT (opcional)</label>
+            <input id="watch-import-file" type="file" accept=".csv,.txt,text/csv,text/plain">
+            <label for="watch-import-text" class="watch-form-label">Lista verificada del proveedor</label>
+            <textarea id="watch-import-text" rows="8" placeholder="IMP-001;Botella térmica;45,50;24" aria-describedby="watch-import-hint"></textarea>
+            <p class="bot-note" id="watch-import-hint">La primera importación crea una base de comparación. Las siguientes identifican novedades por código. Deja precio o cantidad vacíos si el proveedor no los informa.</p>
+            <label class="watch-checkbox"><input id="watch-complete" type="checkbox"> He revisado el catálogo COMPLETO (permitir detectar productos retirados)</label>
+            <button type="button" id="watch-import" class="watch-import-button">Comparar y guardar listado</button>
+            <div id="watch-import-result" class="bot-status" role="status"></div>
+          </section>
+        </div>
+        <div class="bot-two-col watch-two-col" style="margin-top:18px">
+          <section class="bot-subpanel"><small class="overline">CATÁLOGO REGISTRADO</small>
+            <h3>Productos observados</h3>
+            <input id="watch-search" type="search" placeholder="Buscar en productos importados…" aria-label="Buscar productos del proveedor">
+            <div id="watch-product-list" class="watch-product-list"></div>
+          </section>
+          <section class="bot-subpanel"><small class="overline">ALERTAS YA EXISTENTES EN MEGABOT</small>
+            <h3>Cambios en tus productos registrados</h3>
+            <p class="bot-note">Estas alertas se generan cuando MegaBot registra variaciones de stock o precio de tu importadora. No prueban que WhatsApp haya sido revisado automáticamente.</p>
+            <div id="watch-internal-alerts" class="watch-alert-list"></div>
           </section>
         </div>
       </div>
