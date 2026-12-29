@@ -122,6 +122,11 @@
       data.numbers.map(m=>'<div class="virtual-report-metric"><span>'+escapeHTML(m.label)+'</span>'+
         '<strong>'+escapeHTML(displayValue(m))+'</strong></div>').join(''):
       '<p class="virtual-muted">Aún no hay datos recibidos. Comprueba la conexión.</p>';
+    const recent=(report?.audit||[]).filter(a=>keyFor(a.action)===selected).slice(0,3);
+    $('virtual-report-actions').innerHTML=recent.length?recent.map(a=>
+      '<div class="virtual-report-action-item"><span>✓ '+escapeHTML(labelFor(a.action))+'</span>'+
+      '<small>'+escapeHTML(safeDate(a.created_at))+'</small></div>'
+    ).join(''):'<p class="virtual-muted">No aparecen acciones recientes de este departamento en los últimos registros consultados.</p>';
     $('virtual-report-time').textContent=report?
       'Informe obtenido el '+safeDate(report.generated_at)+' · Datos de MegaBot, no simulados.':
       'Los reportes se generan al consultar los registros del sistema.';
@@ -186,6 +191,7 @@
       ['Generado UTC',report.generated_at],
       ['Descripción',data.description],
       ...data.numbers.map(m=>[m.label,displayValue(m)]),
+      ...report.audit.filter(a=>keyFor(a.action)===selected).map(a=>['Acción registrada: '+labelFor(a.action),safeDate(a.created_at)]),
       ['Nota','Las animaciones son decorativas. Fuente: registros de MegaBot.']
     ];
     const csv='\uFEFF'+lines.map(line=>line.map(csvEscape).join(';')).join('\r\n');
