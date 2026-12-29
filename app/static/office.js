@@ -123,7 +123,7 @@ async function start(){
   }finally{loadingItems=false}
 }
 // Evita descargar todo el inventario cuando solo se consulta estadísticas o entregas.
-if(!location.hash || location.hash==='#publicaciones')start();
+if(location.hash==='#publicaciones')start();
 window.addEventListener('office:view',event=>{
   if(event.detail==='publicaciones' && !items.length)start();
 });
